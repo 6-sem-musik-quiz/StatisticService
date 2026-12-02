@@ -20,7 +20,9 @@ namespace StatisticService.Repository.Cache;
 public sealed class RedisLeaderboardCache(IConnectionMultiplexer redis) : ILeaderboardCache
 {
     // Weeks are kept this long after their last change; an older week is rebuilt if someone reads it.
-    public static readonly TimeSpan Ttl = TimeSpan.FromDays(56);
+    // Every game and every rebuild restarts the countdown, so the current week stays cached while it is
+    // played. The frontend only shows the current week, so older weeks need not stay in memory.
+    public static readonly TimeSpan Ttl = TimeSpan.FromDays(7);
 
     // A rebuild that takes longer than this loses its lock, and its result is thrown away.
     public static readonly TimeSpan RebuildLockTime = TimeSpan.FromSeconds(60);

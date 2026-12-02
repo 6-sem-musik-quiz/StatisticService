@@ -160,7 +160,8 @@ GET /weekly  --> Redis hit? yes --> rank the candidates
 Keys per ISO week, e.g. `stats:{2026-W48}:players` (hash of per-player totals), `:wins`, `:winrate`, `:accuracy`
 (sorted sets for the three lists), `:games` (set of counted gameIds), `:ready` and `:building` (rebuild lock).
 The `{week}` part is a Redis Cluster hash tag, so a week stays on one shard if Redis is ever sharded. Weeks
-expire 56 days after their last change. See `RedisLeaderboardCache`.
+expire 7 days after their last change (every game or rebuild restarts the countdown, so the current week stays
+cached while it is played; an expired week is rebuilt from Postgres on the next read). See `RedisLeaderboardCache`.
 
 - **At-least-once delivery.** Postgres ignores a `gameId` it already has; Redis ignores a `gameId` that is
   already in the week's `:games` set. A message delivered twice is counted once in both.
